@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" fill="none" stroke="#490F0D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M150 176v-26c0-11 18-12 18-28a18 18 0 1 0-36 0"/>
+  <path fill="#F7F0E4" fill-opacity=".6" d="M150 176C112 181 66 204 40 234c-9 12 4 26 18 18 34-16 68-24 92-24s58 8 92 24c14 8 27-6 18-18-26-30-72-53-110-58Z"/>
+  <path d="M110 205l6 23M84 218l8 20M190 205l-6 23M216 218l-8 20"/>
+  <text x="150" y="352" text-anchor="middle" font-family="Montserrat, Segoe UI, sans-serif" font-size="13" fill="#490F0D" stroke="none" opacity=".75">фото появится позже</text>
+</svg>

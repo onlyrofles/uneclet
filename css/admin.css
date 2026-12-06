@@ -1,0 +1,79 @@
+/* UNECLET admin panel: loaded after styles.css and reuses its tokens, buttons, fields and arches. */
+
+[hidden] { display: none !important; }
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px var(--gutter);
+  background: var(--wine);
+  color: var(--sand);
+  font-size: 0.85rem;
+}
+.admin-header a { color: inherit; }
+.admin-header .logo-word { width: 140px; }
+
+.login { max-width: 420px; }
+.login .btn { margin-top: 18px; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.toolbar h1 { margin-right: auto; }
+
+.status { min-height: 1.6em; margin-top: 14px; font-weight: 500; }
+.status--error { color: var(--bordeaux); }
+
+.rows { margin-top: 8px; border-top: 1px solid rgba(61, 41, 29, 0.2); }
+.row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 8px 20px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(61, 41, 29, 0.2);
+}
+.row .arch::after { inset: 4px 4px 0; }
+.row__main b { display: block; font: 500 1.2rem/1.3 var(--f-heading); }
+.row__main span { font-size: 0.95rem; }
+.row--hidden .arch, .row--hidden .row__main { opacity: 0.5; }
+.row__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.row__actions button {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(61, 41, 29, 0.4);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: 500 0.9rem var(--f-text);
+  cursor: pointer;
+}
+.row__actions button:hover:not(:disabled) { border-color: var(--bordeaux); color: var(--bordeaux); }
+.row__actions button:disabled { opacity: 0.3; cursor: default; }
+.row__actions button[data-armed] { border-color: var(--bordeaux); background: var(--bordeaux); color: var(--paper); }
+
+.busy button { pointer-events: none; opacity: 0.6; }
+
+.editor {
+  width: min(100% - 24px, 820px);
+  max-height: calc(100% - 24px);
+  padding: clamp(20px, 3vw, 36px);
+  border: 0;
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--umber);
+}
+.editor::backdrop { background: rgba(73, 15, 13, 0.55); }
+.editor h2 { color: var(--bordeaux); font: 500 1.7rem/1.2 var(--f-heading); }
+.editor__grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 32px; margin-top: 10px; }
+.editor__grid .arch { margin-top: 16px; }
+.editor__buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.editor input[type="file"] { padding: 8px; font-size: 0.85rem; }
+
+@media (max-width: 700px) {
+  .row { grid-template-columns: 56px minmax(0, 1fr); }
+  .row__actions { grid-column: 1 / -1; }
+  .editor__grid { grid-template-columns: minmax(0, 1fr); }
+  .editor__grid .arch { max-width: 180px; }
+}

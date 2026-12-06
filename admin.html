@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Панель управления — UNECLET</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <header class="admin-header">
+    <a href="index.html" aria-label="UNECLET, открыть сайт"><span class="logo-word"></span></a>
+    <span>Панель управления</span>
+  </header>
+
+  <main class="wrap page">
+    <section id="login">
+      <h1 class="page-title">Вход</h1>
+      <form class="login" id="login-form">
+        <label class="field"><span>Ключ доступа</span>
+          <input name="key" type="password" autocomplete="current-password" required></label>
+        <p class="hint">Ключ выдаёт разработчик сайта. Он запоминается только в этом браузере.</p>
+        <button class="btn" type="submit">Войти</button>
+        <p class="status status--error" id="login-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="toolbar">
+        <h1 class="page-title">Товары</h1>
+        <button class="btn" type="button" id="add">Добавить товар</button>
+        <button class="btn btn--line" type="button" id="logout">Выйти</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <ul class="rows" id="list"></ul>
+      <p class="hint">Порядок товаров здесь совпадает с порядком в каталоге. Скрытый товар остаётся в панели, но покупатели его не видят.</p>
+    </section>
+  </main>
+
+  <dialog class="editor" id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <h2 id="editor-title">Новый товар</h2>
+      <div class="editor__grid">
+        <div>
+          <span class="arch"><img id="photo-preview" src="img/product-1.svg" alt="Как фото выглядит в каталоге"></span>
+          <label class="field"><span>Фото</span><input name="photo" type="file" accept="image/*"></label>
+          <p class="hint">В каталоге фото обрезается по арке. Лучше всего подходит вертикальный снимок.</p>
+        </div>
+        <div>
+          <label class="field"><span>Название</span><input name="name" required maxlength="100" autofocus></label>
+          <label class="field"><span>Цена, ₽</span><input name="price" type="number" inputmode="numeric" min="0" step="1" required></label>
+          <label class="field"><span>Описание</span><textarea name="description" maxlength="2000" rows="4"></textarea></label>
+          <label class="field"><span>Характеристики</span><textarea name="specs" maxlength="1000" rows="3" placeholder="Материал: бархат"></textarea></label>
+          <p class="hint">Каждая характеристика с новой строки: название, двоеточие, значение.</p>
+          <label class="choice"><input name="visible" type="checkbox" checked><span>Показывать на сайте</span></label>
+        </div>
+      </div>
+      <p class="status status--error" id="editor-error" role="alert"></p>
+      <div class="editor__buttons">
+        <button class="btn" type="submit">Сохранить</button>
+        <button class="btn btn--line" type="button" id="editor-cancel">Отмена</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

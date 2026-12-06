@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="240" viewBox="0 0 120 240" fill="none" stroke="#ECD7AC" stroke-width="1.5">
+  <!-- Redrawn after the second brand pattern (arches, straight lines, filled circles). Replace with the client's original file when it arrives. -->
+  <path d="M0 0V240M60 0V240M120 0V240"/>
+  <path d="M0 240V60a60 60 0 0 1 120 0V240M14 240V60a46 46 0 0 1 92 0V240"/>
+  <path d="M-60 360V180a60 60 0 0 1 120 0M-46 360V180a46 46 0 0 1 92 0M60 180a60 60 0 0 1 120 0M74 180a46 46 0 0 1 92 0"/>
+  <path d="M-60 120V-60a60 60 0 0 1 120 0M60 -60a60 60 0 0 1 120 0"/>
+  <g fill="#ECD7AC" stroke="none">
+    <circle cx="60" cy="0" r="8"/><circle cx="60" cy="240" r="8"/>
+    <circle cx="0" cy="120" r="8"/><circle cx="120" cy="120" r="8"/>
+  </g>
+</svg>
