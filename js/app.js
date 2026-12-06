@@ -44,7 +44,29 @@ function setQty(id, qty) {
 
 function updateCount() {
   const total = Object.values(cart).reduce((sum, q) => sum + clampQty(q), 0);
-  document.querySelectorAll('[data-cart-count]').forEach((el) => { el.textContent = total; });
+  document.querySelectorAll('[data-cart-count]').forEach((el) => {
+    const changed = el.dataset.shown !== undefined && el.textContent !== String(total);
+    el.textContent = total;
+    el.dataset.shown = '1';
+    if (!changed) return;
+    el.classList.remove('bump'); // restart the little jump when the number changes
+    void el.offsetWidth;
+    el.classList.add('bump');
+  });
+}
+
+// ---------- reveal on scroll: elements with data-reveal get the class "in" once they are on screen ----------
+
+const seen = 'IntersectionObserver' in window
+  ? new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    seen.unobserve(e.target);
+  }), { threshold: 0.15 })
+  : null;
+
+function watchReveals(root = document) {
+  root.querySelectorAll('[data-reveal]').forEach((el) => (seen ? seen.observe(el) : el.classList.add('in')));
 }
 
 function addToCart(id, qty, button) {
@@ -61,6 +83,10 @@ const arch = (p, i, tag = 'a') =>
   `<${tag} class="arch arch--${TONES[i % TONES.length]}"${tag === 'a' ? ` href="product.html?id=${p.id}"` : ''}>` +
   `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></${tag}>`;
 
+// The catalog picture: the arch plus a sun disc on its shoulder, as in the logo. Rises into view on scroll.
+const sunArch = (p, i, tag) =>
+  `<div class="sunarch sunarch--${TONES[i % TONES.length]}" data-reveal style="--i: ${i % 3}">${arch(p, i, tag)}<span class="sun"></span></div>`;
+
 const stepper = (qty, label) =>
   `<span class="qty"><button type="button" data-step="-1" aria-label="Меньше">−</button>` +
   `<input type="number" inputmode="numeric" min="1" max="${MAX_QTY}" value="${qty}" aria-label="${esc(label)}">` +
@@ -76,11 +102,12 @@ function home(products) {
   }
   box.innerHTML = products.map((p, i) => `
     <article class="item">
-      ${arch(p, i)}
+      ${sunArch(p, i)}
       <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
       <p class="item__price">${money(p.price)}${demoTag(p)}</p>
       <button class="btn btn--line" type="button" data-add="${p.id}">В корзину</button>
     </article>`).join('');
+  watchReveals(box);
   box.addEventListener('click', (e) => {
     const button = e.target.closest('[data-add]');
     if (button) addToCart(button.dataset.add, 1, button);
@@ -101,7 +128,7 @@ function product(products) {
   document.title = `${p.name} — UNECLET`;
   box.innerHTML = `
     <div class="product">
-      ${arch(p, i, 'div')}
+      ${sunArch(p, i, 'div')}
       <div>
         <h1>${esc(p.name)}</h1>
         <p class="product__price">${money(p.price)}${demoTag(p)}</p>
@@ -113,6 +140,7 @@ function product(products) {
         </div>
       </div>
     </div>`;
+  watchReveals(box);
   const input = $('.qty input', box);
   box.addEventListener('click', (e) => {
     const step = e.target.closest('[data-step]');
@@ -189,6 +217,7 @@ function cartPage(products) {
 // ---------- start ----------
 
 updateCount();
+watchReveals();
 const pages = { home, product, cart: cartPage };
 const start = pages[document.body.dataset.page];
 if (start) {

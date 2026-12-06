@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Forum&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,500&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add("js")</script><!-- scroll effects hide content only when scripts work -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body data-page="home">
@@ -31,32 +32,44 @@
     <section class="hero">
       <div class="hero__inner wrap">
         <div class="hero__text">
-          <h1>Эстетика в&nbsp;каждой детали</h1>
+          <h1><span class="line"><span>Эстетика</span></span> <span class="line"><span>в&nbsp;каждой детали</span></span></h1>
           <p class="hero__lead">Искусство создавать особенное пространство</p>
           <a class="btn btn--sand" href="#catalog">Смотреть каталог</a>
         </div>
-        <div class="logo-mark" role="img" aria-label="Знак UNECLET: ласточка в арке"></div>
+        <div class="hero__art">
+          <div class="logo-mark" role="img" aria-label="Знак UNECLET: ласточка в арке"></div>
+        </div>
       </div>
     </section>
 
+    <!-- decorative running line; the same phrases are in the page text, so it is hidden from screen readers -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span>Эстетика в каждой детали</span><span>Дизайнерские предметы интерьера</span><span>Искусство создавать особенное пространство</span><span>UNECLET</span>
+        <span>Эстетика в каждой детали</span><span>Дизайнерские предметы интерьера</span><span>Искусство создавать особенное пространство</span><span>UNECLET</span>
+      </div>
+    </div>
+
     <section class="section" id="catalog">
       <div class="wrap">
-        <h2>Декоративные плечики</h2>
-        <p class="section__lead">Три изделия. Откройте любое, чтобы рассмотреть детали, или сразу добавьте в корзину.</p>
+        <h2 data-reveal>Декоративные плечики</h2>
+        <p class="section__lead" data-reveal>Три изделия. Откройте любое, чтобы рассмотреть детали, или сразу добавьте в корзину.</p>
         <div class="arcade" id="catalog-list" data-products></div>
       </div>
     </section>
 
+    <div class="band" aria-hidden="true"></div>
+
     <section class="section section--sand" id="about">
       <div class="wrap about">
-        <div class="logo-mark" role="img" aria-label="Знак UNECLET"></div>
+        <div class="logo-mark" role="img" aria-label="Знак UNECLET" data-reveal></div>
         <div>
-          <h2>О бренде</h2>
-          <p class="about__text">UNECLET — бренд дизайнерских предметов интерьера, объединяющий эстетику, индивидуальность и художественную выразительность. Каждый предмет становится отражением особого отношения к пространству, создавая атмосферу гармонии, уюта и утончённости.</p>
+          <h2 data-reveal>О бренде</h2>
+          <p class="about__text" data-reveal>UNECLET — бренд дизайнерских предметов интерьера, объединяющий эстетику, индивидуальность и художественную выразительность. Каждый предмет становится отражением особого отношения к пространству, создавая атмосферу гармонии, уюта и утончённости.</p>
           <dl class="symbols">
-            <div><dt>Ласточка</dt><dd>Свобода творчества, вдохновение и домашний уют.</dd></div>
-            <div><dt>Арка</dt><dd>Архитектура и интерьер, в котором живёт предмет.</dd></div>
-            <div><dt>Солнце</dt><dd>Тепло, свет и созидательная энергия.</dd></div>
+            <div data-reveal style="--i: 0"><dt>Ласточка</dt><dd>Свобода творчества, вдохновение и домашний уют.</dd></div>
+            <div data-reveal style="--i: 1"><dt>Арка</dt><dd>Архитектура и интерьер, в котором живёт предмет.</dd></div>
+            <div data-reveal style="--i: 2"><dt>Солнце</dt><dd>Тепло, свет и созидательная энергия.</dd></div>
           </dl>
         </div>
       </div>
@@ -64,13 +77,13 @@
 
     <section class="section" id="delivery">
       <div class="wrap">
-        <h2>Доставка и оплата</h2>
+        <h2 data-reveal>Доставка и оплата</h2>
         <div class="terms">
-          <div>
+          <div data-reveal style="--i: 0">
             <h3>Доставка <span class="demo">демо</span></h3>
             <p>Способы и стоимость доставки уточняются. Сейчас в корзине стоят демонстрационные тарифы.</p>
           </div>
-          <div>
+          <div data-reveal style="--i: 1">
             <h3>Оплата <span class="demo">демо</span></h3>
             <p>Способы оплаты появятся здесь после подключения платёжного сервиса.</p>
           </div>
@@ -80,11 +93,11 @@
 
     <section class="section contacts" id="contacts">
       <div class="wrap">
-        <h2>Контакты</h2>
+        <h2 data-reveal>Контакты</h2>
         <dl class="contacts__list">
-          <div><dt>Телефон</dt><dd>+7 000 000-00-00 <span class="demo">демо</span></dd></div>
-          <div><dt>Telegram</dt><dd>ссылка появится позже</dd></div>
-          <div><dt>Почта</dt><dd>адрес появится позже</dd></div>
+          <div data-reveal style="--i: 0"><dt>Телефон</dt><dd>+7 000 000-00-00 <span class="demo">демо</span></dd></div>
+          <div data-reveal style="--i: 1"><dt>Telegram</dt><dd>ссылка появится позже</dd></div>
+          <div data-reveal style="--i: 2"><dt>Почта</dt><dd>адрес появится позже</dd></div>
         </dl>
       </div>
     </section>

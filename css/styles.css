@@ -131,20 +131,27 @@ ul { padding: 0; list-style: none; }
 .hero {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(55% 70% at 76% 46%, rgba(166, 81, 43, 0.5), transparent 72%),
-    linear-gradient(100deg, var(--wine), var(--bordeaux) 55%);
+  background: linear-gradient(100deg, var(--wine), var(--bordeaux) 55%);
   color: var(--paper);
 }
+/* the brand's arch pattern; it slides up by exactly one tile, so the loop has no seam */
 .hero::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 -240px;
   background: url("../img/pattern.svg") center top / 120px 240px;
   opacity: 0.17;
 }
+/* warm light that wanders behind the mark, as on the brand book cover */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(34% 42% at 70% 48%, rgba(166, 81, 43, 0.62), transparent 72%);
+}
 .hero__inner {
   position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
@@ -164,15 +171,63 @@ ul { padding: 0; list-style: none; }
   font-size: clamp(1.05rem, 1.6vw, 1.3rem);
   font-weight: 500;
 }
+.hero h1 .line { display: block; overflow: hidden; padding-block: 0.12em 0.06em; margin-block: -0.12em -0.06em; }
+.hero h1 .line > span { display: block; }
+.hero__art { position: relative; display: grid; place-items: center; }
+/* art deco sunburst turning slowly behind the mark */
+.hero__art::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(380px, 46vw, 660px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(236, 215, 172, 0.15) 0 2deg, transparent 2deg 10deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 34%, #000 35%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 34%, #000 35%, transparent 100%);
+}
 .hero .logo-mark {
+  position: relative;
   width: min(100%, 340px);
-  margin-inline: auto;
   color: var(--sand);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero__text, .hero .logo-mark { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .hero .logo-mark { animation-delay: 0.15s; }
-  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+
+/* ---------- running line under the hero ---------- */
+
+.ticker {
+  overflow: hidden;
+  border-block: 1px solid rgba(117, 12, 12, 0.25);
+  background: var(--sand);
+  color: var(--bordeaux);
+}
+.ticker__track { display: flex; width: max-content; }
+.ticker span {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 15px;
+  font: 400 1.2rem/1 var(--f-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* the sun of the logo separates the phrases */
+.ticker span::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  margin-inline: 34px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* frieze of the brand pattern between sections: the SVG works as a mask, so the lines take a palette colour */
+.band {
+  height: 120px;
+  background: var(--bordeaux);
+  -webkit-mask: url("../img/pattern.svg") center top / 60px 120px;
+  mask: url("../img/pattern.svg") center top / 60px 120px;
 }
 
 /* ---------- sections ---------- */
@@ -183,7 +238,20 @@ ul { padding: 0; list-style: none; }
   color: var(--bordeaux);
   font: 500 clamp(1.9rem, 3.4vw, 2.6rem) / 1.2 var(--f-heading);
 }
-.section__lead { max-width: 46ch; margin-top: 12px; }
+/* a thin line with a sun in the middle under every section heading */
+.section h2::after {
+  content: "";
+  display: block;
+  width: 112px;
+  height: 9px;
+  margin-top: 16px;
+  background:
+    radial-gradient(circle, currentColor 0 3.5px, transparent 4px) center / 9px 9px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  opacity: 0.6;
+  transform-origin: left;
+}
+.section__lead { max-width: 46ch; margin-top: 18px; }
 
 /* ---------- catalog: an arcade of three arches ---------- */
 
@@ -217,6 +285,25 @@ ul { padding: 0; list-style: none; }
   pointer-events: none;
 }
 
+/* arch + sun on its shoulder, as in the logo; sizes follow the arch width */
+.sunarch { position: relative; container-type: inline-size; }
+.sun {
+  position: absolute;
+  top: 6.6cqw;
+  right: 6.6cqw;
+  width: 16cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--bordeaux);
+  pointer-events: none;
+  transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sunarch--gold .sun { background: var(--wine); }
+.sunarch--terra .sun { background: var(--sand); }
+.sunarch .arch img { transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.sunarch:hover .sun { translate: 0 -9px; }
+.sunarch:hover .arch img { scale: 1.05; }
+
 .item h3 { margin-top: 20px; font: 500 1.4rem/1.3 var(--f-heading); }
 .item h3 a { text-decoration: none; }
 .item h3 a:hover { color: var(--bordeaux); }
@@ -239,7 +326,15 @@ ul { padding: 0; list-style: none; }
 
 /* ---------- contacts and footer ---------- */
 
-.contacts { background: var(--wine); color: var(--sand); }
+.contacts { position: relative; overflow: hidden; background: var(--wine); color: var(--sand); }
+.contacts::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../img/pattern.svg") center top / 120px 240px;
+  opacity: 0.07;
+}
+.contacts .wrap { position: relative; }
 .contacts h2 { color: var(--sand); }
 .contacts__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 36px; }
 .contacts__list dt { color: var(--gold); font-size: 0.85rem; }
@@ -346,6 +441,66 @@ ul { padding: 0; list-style: none; }
 .totals .totals__sum { margin-top: 6px; font-size: 1.25rem; font-weight: 600; }
 .checkout .btn { width: 100%; margin-top: 20px; }
 
+/* ---------- motion ----------
+   Everything here is switched off for people who ask the system for less motion,
+   and the hidden-before-reveal states apply only when scripts run (html.js). */
+
+.nav a { position: relative; border-bottom: 0; }
+.nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nav a:hover::after, .nav a[aria-current]::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+  @keyframes lift { from { transform: translateY(115%); } }
+  @keyframes drift { to { transform: translateY(-240px); } }
+  @keyframes glow { to { transform: translate(-9%, 5%) scale(1.18); } }
+  @keyframes spin { to { rotate: 360deg; } }
+  @keyframes float { to { translate: 0 -12px; } }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  @keyframes curtain { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes sunrise { from { opacity: 0; transform: translateY(70%) scale(0.2); } }
+  @keyframes draw { from { transform: scaleX(0); } }
+  @keyframes bump { 40% { transform: scale(1.4); } }
+
+  /* first screen: the headline lifts line by line, the mark comes up and keeps hovering like a bird on the wind */
+  .hero::before { animation: drift 36s linear infinite; }
+  .hero::after { animation: glow 14s ease-in-out infinite alternate; }
+  .hero__art::before { animation: spin 150s linear infinite; }
+  .hero h1 .line > span { animation: lift 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .hero h1 .line + .line > span { animation-delay: 0.14s; }
+  .hero__lead { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both; }
+  .hero .btn { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s both; }
+  .hero .logo-mark { animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both, float 6s ease-in-out 1.3s infinite alternate; }
+  .js .about .logo-mark[data-reveal].in { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both, float 7s ease-in-out 1s infinite alternate; }
+
+  .ticker__track { animation: ticker 40s linear infinite; }
+  .cart-count.bump { animation: bump 0.45s ease-out; }
+  .btn { transition: background-color 0.15s, color 0.15s, translate 0.2s; }
+  .btn:hover { translate: 0 -2px; }
+  .btn:active { translate: 0 0; }
+
+  /* blocks come up as they scroll into view; --i staggers neighbours */
+  .js [data-reveal]:not(.in) { opacity: 0; }
+  .js [data-reveal].in { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 130ms); }
+  .js h2[data-reveal].in::after { animation: draw 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both; }
+
+  /* catalog: each arch opens like a curtain, then its sun rises */
+  .js .sunarch[data-reveal] { opacity: 1; animation: none; }
+  .js .sunarch:not(.in) .arch { clip-path: inset(100% 0 0); }
+  .js .sunarch:not(.in) .sun { opacity: 0; }
+  .js .sunarch.in .arch { animation: curtain 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 150ms); }
+  .js .sunarch.in .sun { animation: sunrise 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both; animation-delay: calc(var(--i, 0) * 150ms + 650ms); }
+}
+
 /* ---------- small screens ---------- */
 
 @media (max-width: 860px) {
@@ -361,12 +516,16 @@ ul { padding: 0; list-style: none; }
 
   .hero__inner { grid-template-columns: 1fr; min-height: 0; text-align: center; }
   .hero h1 { margin-inline: auto; }
-  .hero .logo-mark { order: -1; width: 170px; }
+  .hero__art { order: -1; }
+  .hero .logo-mark { width: 170px; }
+  .ticker span { padding-block: 12px; font-size: 1rem; }
+  .ticker span::after { margin-inline: 22px; }
+  .band { height: 80px; -webkit-mask-size: 40px 80px; mask-size: 40px 80px; }
 
   .arcade { grid-template-columns: 1fr; max-width: 340px; margin-inline: auto; }
   .arcade .item:nth-child(n) { margin-top: 0; }
   .about, .product, .cart { grid-template-columns: minmax(0, 1fr); }
   .about .logo-mark { width: 150px; }
   .symbols, .terms, .contacts__list { grid-template-columns: 1fr; gap: 20px; }
-  .product .arch { max-width: 340px; margin-inline: auto; width: 100%; }
+  .product .sunarch { max-width: 340px; margin-inline: auto; width: 100%; }
 }
