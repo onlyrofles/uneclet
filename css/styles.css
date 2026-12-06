@@ -1,5 +1,10 @@
 /* UNECLET storefront. Colours and type follow the brand book ("фирм стиль.pdf", pages 9-13). */
 
+/* The client's font files. Gilroy comes in two weights only, so each one covers a range. */
+@font-face { font-family: "Literature Decor"; src: url("../fonts/literature-decor.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Gilroy"; font-weight: 300 500; src: url("../fonts/gilroy-light.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Gilroy"; font-weight: 600 800; src: url("../fonts/gilroy-extrabold.woff2") format("woff2"); font-display: swap; }
+
 :root {
   --wine: #490f0d;
   --bordeaux: #750c0c;
@@ -10,11 +15,9 @@
   --paper: #f7f0e4;
   --umber: #3d291d;
 
-  /* Literature Decor and Gilroy are licensed fonts: the first name in each stack
-     starts working as soon as the client's font files are added via @font-face. */
-  --f-display: "Literature Decor", "Forum", "Playfair Display", serif;
+  --f-display: "Literature Decor", "Playfair Display", serif;
   --f-heading: "Playfair Display", Georgia, serif;
-  --f-text: "Gilroy", "Montserrat", "Segoe UI", sans-serif;
+  --f-text: "Gilroy", "Segoe UI", sans-serif;
 
   --wrap: 1180px;
   --gutter: clamp(16px, 4vw, 40px);
@@ -49,7 +52,7 @@ ul { padding: 0; list-style: none; }
 
 .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
 
-/* ---------- logo (alpha masks cut from the brand book, so any palette colour can fill them) ---------- */
+/* ---------- logo (the client's vector files used as masks, so any palette colour can fill them) ---------- */
 
 .logo-word, .logo-mark {
   display: block;
@@ -57,8 +60,8 @@ ul { padding: 0; list-style: none; }
   -webkit-mask: var(--src) center / contain no-repeat;
   mask: var(--src) center / contain no-repeat;
 }
-.logo-word { --src: url("../img/logo-word.png"); aspect-ratio: 1073 / 160; }
-.logo-mark { --src: url("../img/logo-mark.png"); aspect-ratio: 532 / 720; }
+.logo-word { --src: url("../img/logo-word.svg"); aspect-ratio: 842.43 / 125.89; }
+.logo-mark { --src: url("../img/logo-mark.svg"); aspect-ratio: 476.07 / 644.86; }
 
 /* ---------- header ---------- */
 
@@ -145,8 +148,10 @@ ul { padding: 0; list-style: none; }
 .hero::before {
   content: "";
   position: absolute;
-  inset: 0 0 -240px;
-  background: url("../img/pattern.svg") center top / 120px 240px;
+  inset: 0 0 -222px;
+  background: var(--sand);
+  -webkit-mask: url("../img/pattern.svg") center top / 240px 222px;
+  mask: url("../img/pattern.svg") center top / 240px 222px;
   opacity: 0.17;
 }
 /* warm light that wanders behind the mark, as on the brand book cover */
@@ -231,10 +236,10 @@ ul { padding: 0; list-style: none; }
 
 /* frieze of the brand pattern between sections: the SVG works as a mask, so the lines take a palette colour */
 .band {
-  height: 120px;
+  height: 111px;
   background: var(--bordeaux);
-  -webkit-mask: url("../img/pattern.svg") center top / 60px 120px;
-  mask: url("../img/pattern.svg") center top / 60px 120px;
+  -webkit-mask: url("../img/pattern.svg") center top / 120px 111px;
+  mask: url("../img/pattern.svg") center top / 120px 111px;
 }
 
 /* ---------- sections ---------- */
@@ -338,7 +343,9 @@ ul { padding: 0; list-style: none; }
   content: "";
   position: absolute;
   inset: 0;
-  background: url("../img/pattern.svg") center top / 120px 240px;
+  background: var(--sand);
+  -webkit-mask: url("../img/pattern.svg") center top / 240px 222px;
+  mask: url("../img/pattern.svg") center top / 240px 222px;
   opacity: 0.07;
 }
 .contacts .wrap { position: relative; }
@@ -468,7 +475,7 @@ ul { padding: 0; list-style: none; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
   @keyframes lift { from { transform: translateY(115%); } }
-  @keyframes drift { to { transform: translateY(-240px); } }
+  @keyframes drift { to { transform: translateY(-222px); } }
   @keyframes glow { to { transform: translate(-9%, 5%) scale(1.18); } }
   @keyframes spin { to { rotate: 360deg; } }
   @keyframes float { to { translate: 0 -12px; } }
@@ -527,7 +534,7 @@ ul { padding: 0; list-style: none; }
   .hero .logo-mark { width: 170px; }
   .ticker span { padding-block: 12px; font-size: 1rem; }
   .ticker span::after { margin-inline: 22px; }
-  .band { height: 80px; -webkit-mask-size: 40px 80px; mask-size: 40px 80px; }
+  .band { height: 74px; -webkit-mask-size: 80px 74px; mask-size: 80px 74px; }
 
   .arcade { grid-template-columns: 1fr; max-width: 340px; margin-inline: auto; }
   .arcade .item:nth-child(n) { margin-top: 0; }
