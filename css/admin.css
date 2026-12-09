@@ -9,7 +9,7 @@
   gap: 16px;
   padding: 16px var(--gutter);
   background: var(--wine);
-  color: var(--sand);
+  color: var(--paper);
   font-size: 0.85rem;
 }
 .admin-header a { color: inherit; }
@@ -65,7 +65,7 @@
   color: var(--umber);
 }
 .editor::backdrop { background: rgba(73, 15, 13, 0.55); }
-.editor h2 { color: var(--bordeaux); font: 500 1.7rem/1.2 var(--f-heading); }
+.editor h2 { color: var(--wine); font: 500 1.7rem/1.2 var(--f-heading); }
 .editor__grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 32px; margin-top: 10px; }
 .editor__grid .arch { margin-top: 16px; }
 .editor__buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }

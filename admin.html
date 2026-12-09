@@ -54,6 +54,8 @@
         <div>
           <label class="field"><span>Название</span><input name="name" required maxlength="100" autofocus></label>
           <label class="field"><span>Цена, ₽</span><input name="price" type="number" inputmode="numeric" min="0" step="1" required></label>
+          <label class="field"><span>В наличии, шт.</span><input name="stock" type="number" inputmode="numeric" min="0" step="1"></label>
+          <p class="hint">Покупатель видит это число и не может заказать больше. Пустое поле — количество не показывается и не ограничено. После продажи число нужно уменьшать вручную.</p>
           <label class="field"><span>Описание</span><textarea name="description" maxlength="2000" rows="4"></textarea></label>
           <label class="field"><span>Характеристики</span><textarea name="specs" maxlength="1000" rows="3" placeholder="Материал: бархат"></textarea></label>
           <p class="hint">Каждая характеристика с новой строки: название, двоеточие, значение.</p>

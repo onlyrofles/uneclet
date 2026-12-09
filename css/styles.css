@@ -1,7 +1,6 @@
 /* UNECLET storefront. Colours and type follow the brand book ("фирм стиль.pdf", pages 9-13). */
 
 /* The client's font files. Gilroy comes in two weights only, so each one covers a range. */
-@font-face { font-family: "Literature Decor"; src: url("../fonts/literature-decor.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Gilroy"; font-weight: 300 500; src: url("../fonts/gilroy-light.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Gilroy"; font-weight: 600 800; src: url("../fonts/gilroy-extrabold.woff2") format("woff2"); font-display: swap; }
 
@@ -11,11 +10,10 @@
   --terra: #a6512b;
   --gold: #b99d60;
   --gold-deep: #a78a49;
-  --sand: #ecd7ac;
+  --sand: #ecd7ac; /* the client wants less of it: only the first catalogue arch keeps it */
   --paper: #f7f0e4;
   --umber: #3d291d;
 
-  --f-display: "Literature Decor", "Playfair Display", serif;
   --f-heading: "Playfair Display", Georgia, serif;
   --f-text: "Gilroy", "Segoe UI", sans-serif;
 
@@ -74,8 +72,9 @@ ul { padding: 0; list-style: none; }
   align-items: center;
   gap: 24px;
   padding: 18px var(--gutter);
+  border-bottom: 1px solid rgba(185, 157, 96, 0.3);
   background: var(--wine);
-  color: var(--sand);
+  color: var(--paper);
 }
 .site-header .logo-word { width: 172px; }
 .nav { display: flex; flex-wrap: wrap; gap: 8px 30px; }
@@ -96,11 +95,15 @@ ul { padding: 0; list-style: none; }
   margin-left: 4px;
   padding: 2px 6px;
   border-radius: 999px;
-  background: var(--sand);
+  background: var(--gold);
   color: var(--wine);
   text-align: center;
   letter-spacing: 0;
 }
+/* the cart stands out from the section links: an outlined pill instead of the underline */
+.nav a[href="cart.html"] { padding: 4px 5px 4px 16px; border: 1px solid rgba(185, 157, 96, 0.7); border-radius: 999px; }
+.nav a[href="cart.html"]:hover, .nav a[href="cart.html"][aria-current] { border-color: var(--gold); background: rgba(185, 157, 96, 0.14); }
+.nav a[href="cart.html"]::after { content: none; }
 
 /* ---------- buttons ---------- */
 
@@ -110,20 +113,21 @@ ul { padding: 0; list-style: none; }
   justify-content: center;
   min-height: 48px;
   padding: 0 30px;
-  border: 1px solid var(--bordeaux);
+  border: 1px solid var(--wine);
   border-radius: 999px;
-  background: var(--bordeaux);
+  background: var(--wine);
   color: var(--paper);
   font: 500 0.95rem/1 var(--f-text);
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
 }
-.btn:hover { background: var(--wine); border-color: var(--wine); }
-.btn--sand { background: var(--sand); border-color: var(--sand); color: var(--wine); }
-.btn--sand:hover { background: var(--paper); border-color: var(--paper); }
-.btn--line { background: transparent; color: var(--bordeaux); }
-.btn--line:hover { background: var(--bordeaux); color: var(--paper); }
+.btn:hover { background: var(--bordeaux); border-color: var(--bordeaux); }
+.btn--gold { background: var(--gold); border-color: var(--gold); color: var(--wine); }
+.btn--gold:hover { background: var(--paper); border-color: var(--paper); }
+.btn--line { background: transparent; color: var(--wine); }
+.btn--line:hover { background: var(--wine); border-color: var(--wine); color: var(--paper); }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
 
 .demo {
   display: inline-block;
@@ -141,7 +145,7 @@ ul { padding: 0; list-style: none; }
 .hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(100deg, var(--wine), var(--bordeaux) 55%);
+  background: var(--wine);
   color: var(--paper);
 }
 /* the brand's arch pattern; it slides up by exactly one tile, so the loop has no seam */
@@ -149,17 +153,17 @@ ul { padding: 0; list-style: none; }
   content: "";
   position: absolute;
   inset: 0 0 -222px;
-  background: var(--sand);
+  background: var(--gold);
   -webkit-mask: url("../img/pattern.svg") center top / 240px 222px;
   mask: url("../img/pattern.svg") center top / 240px 222px;
-  opacity: 0.17;
+  opacity: 0.13;
 }
-/* warm light that wanders behind the mark, as on the brand book cover */
+/* a quiet, deep-red light behind the mark, so the dark first screen is not flat */
 .hero::after {
   content: "";
   position: absolute;
   inset: -20%;
-  background: radial-gradient(34% 42% at 70% 48%, rgba(166, 81, 43, 0.62), transparent 72%);
+  background: radial-gradient(34% 42% at 70% 48%, rgba(117, 12, 12, 0.6), transparent 72%);
 }
 .hero__inner {
   position: relative;
@@ -172,55 +176,40 @@ ul { padding: 0; list-style: none; }
   padding-block: clamp(48px, 8vw, 96px);
 }
 .hero h1 {
-  max-width: 9em;
-  font: 400 clamp(2.5rem, 5.6vw, 4.75rem) / 1.1 var(--f-display);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  max-width: 11em;
+  font: 500 clamp(2.5rem, 5.4vw, 4.5rem) / 1.12 var(--f-heading);
 }
 .hero__lead {
   margin: 22px 0 36px;
-  color: var(--sand);
+  color: rgba(247, 240, 228, 0.82);
   font-size: clamp(1.05rem, 1.6vw, 1.3rem);
   font-weight: 500;
 }
-.hero h1 .line { display: block; overflow: hidden; padding-block: 0.12em 0.06em; margin-block: -0.12em -0.06em; }
+/* each line is a window the text lifts through; the padding keeps accents and descenders from being cut */
+.hero h1 .line { display: block; overflow: hidden; padding-block: 0.12em 0.2em; margin-block: -0.12em -0.2em; }
 .hero h1 .line > span { display: block; }
 .hero__art { position: relative; display: grid; place-items: center; }
-/* art deco sunburst turning slowly behind the mark */
-.hero__art::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: clamp(380px, 46vw, 660px);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: repeating-conic-gradient(rgba(236, 215, 172, 0.15) 0 2deg, transparent 2deg 10deg);
-  -webkit-mask: radial-gradient(closest-side, transparent 34%, #000 35%, transparent 100%);
-  mask: radial-gradient(closest-side, transparent 34%, #000 35%, transparent 100%);
-}
 .hero .logo-mark {
   position: relative;
   width: min(100%, 340px);
-  color: var(--sand);
+  color: var(--gold);
 }
 
 /* ---------- running line under the hero ---------- */
 
 .ticker {
   overflow: hidden;
-  border-block: 1px solid rgba(117, 12, 12, 0.25);
-  background: var(--sand);
-  color: var(--bordeaux);
+  border-top: 1px solid rgba(185, 157, 96, 0.3);
+  background: var(--wine);
+  color: var(--gold);
 }
 .ticker__track { display: flex; width: max-content; }
 .ticker span {
   display: inline-flex;
   align-items: center;
-  padding-block: 15px;
-  font: 400 1.2rem/1 var(--f-display);
-  letter-spacing: 0.08em;
+  padding-block: 16px;
+  font: 400 1rem/1 var(--f-heading);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -234,22 +223,26 @@ ul { padding: 0; list-style: none; }
   background: currentColor;
 }
 
-/* frieze of the brand pattern between sections: the SVG works as a mask, so the lines take a palette colour */
-.band {
-  height: 111px;
-  background: var(--bordeaux);
+/* frieze of the brand pattern between sections: the SVG works as a mask, so the lines take a palette colour.
+   It dissolves into the page at the top and bottom instead of being cut by the next section. */
+.band { position: relative; height: 166px; }
+.band::before, .band::after { content: ""; position: absolute; inset: 0; }
+.band::before {
+  background: var(--gold-deep);
   -webkit-mask: url("../img/pattern.svg") center top / 120px 111px;
   mask: url("../img/pattern.svg") center top / 120px 111px;
 }
+.band::after { background: linear-gradient(var(--paper), rgba(247, 240, 228, 0) 40% 60%, var(--paper)); }
 
 /* ---------- sections ---------- */
 
 .section { padding-block: var(--section); }
-.section--sand { background: var(--sand); }
 .section h2, .page-title {
-  color: var(--bordeaux);
+  color: var(--wine);
   font: 500 clamp(1.9rem, 3.4vw, 2.6rem) / 1.2 var(--f-heading);
 }
+.section--dark { background: var(--umber); color: var(--paper); }
+.section--dark h2 { color: var(--paper); }
 /* a thin line with a sun in the middle under every section heading */
 .section h2::after {
   content: "";
@@ -306,12 +299,10 @@ ul { padding: 0; list-style: none; }
   width: 16cqw;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--bordeaux);
+  background: var(--wine);
   pointer-events: none;
   transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.sunarch--gold .sun { background: var(--wine); }
-.sunarch--terra .sun { background: var(--sand); }
 .sunarch .arch img { transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .sunarch:hover .sun { translate: 0 -9px; }
 .sunarch:hover .arch img { scale: 1.05; }
@@ -319,15 +310,17 @@ ul { padding: 0; list-style: none; }
 .item h3 { margin-top: 20px; font: 500 1.4rem/1.3 var(--f-heading); }
 .item h3 a { text-decoration: none; }
 .item h3 a:hover { color: var(--bordeaux); }
-.item__price { margin: 6px 0 18px; font-weight: 500; font-size: 1.05rem; }
+.item__price { margin-top: 6px; font-weight: 500; font-size: 1.05rem; }
+.item .btn { margin-top: 18px; }
+.stock { margin-top: 3px; font-size: 0.9rem; color: rgba(61, 41, 29, 0.72); }
 
 /* ---------- about ---------- */
 
 .about { display: grid; grid-template-columns: 240px 1fr; gap: clamp(28px, 6vw, 88px); align-items: start; }
-.about .logo-mark { width: 100%; color: var(--bordeaux); }
+.about .logo-mark { width: 100%; color: var(--gold); }
 .about__text { max-width: 60ch; margin-top: 20px; font-size: 1.05rem; }
 .symbols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 44px; }
-.symbols dt { color: var(--bordeaux); font: italic 500 1.35rem/1.3 var(--f-heading); }
+.symbols dt { color: var(--gold); font: italic 500 1.35rem/1.3 var(--f-heading); }
 .symbols dd { margin-top: 6px; font-size: 0.95rem; }
 
 /* ---------- delivery and payment ---------- */
@@ -338,18 +331,18 @@ ul { padding: 0; list-style: none; }
 
 /* ---------- contacts and footer ---------- */
 
-.contacts { position: relative; overflow: hidden; background: var(--wine); color: var(--sand); }
+.contacts { position: relative; overflow: hidden; background: var(--wine); color: var(--paper); }
 .contacts::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--sand);
+  background: var(--gold);
   -webkit-mask: url("../img/pattern.svg") center top / 240px 222px;
   mask: url("../img/pattern.svg") center top / 240px 222px;
-  opacity: 0.07;
+  opacity: 0.1;
 }
 .contacts .wrap { position: relative; }
-.contacts h2 { color: var(--sand); }
+.contacts h2 { color: var(--paper); }
 .contacts__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 36px; }
 .contacts__list dt { color: var(--gold); font-size: 0.85rem; }
 .contacts__list dd { margin-top: 4px; font-size: 1.15rem; font-weight: 500; color: var(--paper); }
@@ -361,9 +354,9 @@ ul { padding: 0; list-style: none; }
   justify-content: space-between;
   gap: 16px;
   padding: 26px var(--gutter);
-  border-top: 1px solid rgba(236, 215, 172, 0.25);
+  border-top: 1px solid rgba(185, 157, 96, 0.3);
   background: var(--wine);
-  color: var(--sand);
+  color: var(--paper);
   font-size: 0.85rem;
 }
 .site-footer .logo-word { width: 132px; }
@@ -376,7 +369,7 @@ ul { padding: 0; list-style: none; }
 .notice a { color: var(--bordeaux); }
 
 .product { display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: clamp(28px, 6vw, 88px); align-items: start; }
-.product h1 { font: 500 clamp(2rem, 3.6vw, 2.8rem) / 1.2 var(--f-heading); color: var(--bordeaux); }
+.product h1 { font: 500 clamp(2rem, 3.6vw, 2.8rem) / 1.2 var(--f-heading); color: var(--wine); }
 .product__price { margin-top: 12px; font-size: 1.4rem; font-weight: 600; }
 .product__text { max-width: 54ch; margin-top: 22px; }
 .specs { display: grid; grid-template-columns: max-content 1fr; gap: 8px 28px; margin-top: 26px; font-size: 0.95rem; }
@@ -420,7 +413,8 @@ ul { padding: 0; list-style: none; }
 .line .arch::after { inset: 5px 5px 0; }
 .line__name { font: 500 1.2rem/1.3 var(--f-heading); text-decoration: none; }
 .line__sum { font-weight: 600; white-space: nowrap; }
-.line__ctrl { grid-column: 2 / -1; display: flex; align-items: center; gap: 16px; }
+.line__ctrl { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.line__ctrl .stock { margin: 0; }
 .line__remove {
   padding: 0;
   border: 0;
@@ -431,23 +425,23 @@ ul { padding: 0; list-style: none; }
   cursor: pointer;
 }
 
-.checkout { padding: clamp(22px, 3vw, 36px); border-radius: 24px; background: var(--sand); }
-.checkout h2 { font: 500 1.6rem/1.2 var(--f-heading); color: var(--bordeaux); }
+.checkout { padding: clamp(22px, 3vw, 36px); border: 1px solid var(--gold); border-radius: 24px; background: rgba(255, 255, 255, 0.5); }
+.checkout h2 { font: 500 1.6rem/1.2 var(--f-heading); color: var(--wine); }
 .field { display: block; margin-top: 16px; }
 .field > span, .checkout legend { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 500; }
-.field input, .field textarea {
+.field input, .field textarea, .field select {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid rgba(61, 41, 29, 0.4);
   border-radius: 12px;
-  background: var(--paper);
+  background: #fff;
   color: inherit;
   font: 400 1rem/1.4 var(--f-text);
 }
 .field textarea { min-height: 76px; resize: vertical; }
 .checkout fieldset { margin: 20px 0 0; padding: 0; border: 0; }
 .choice { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; cursor: pointer; }
-.choice input { accent-color: var(--bordeaux); }
+.choice input { accent-color: var(--wine); }
 .choice b { margin-left: auto; font-weight: 500; white-space: nowrap; }
 .hint { margin-top: 6px; font-size: 0.85rem; color: rgba(61, 41, 29, 0.75); }
 .totals { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(61, 41, 29, 0.3); }
@@ -477,7 +471,6 @@ ul { padding: 0; list-style: none; }
   @keyframes lift { from { transform: translateY(115%); } }
   @keyframes drift { to { transform: translateY(-222px); } }
   @keyframes glow { to { transform: translate(-9%, 5%) scale(1.18); } }
-  @keyframes spin { to { rotate: 360deg; } }
   @keyframes float { to { translate: 0 -12px; } }
   @keyframes ticker { to { transform: translateX(-50%); } }
   @keyframes curtain { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
@@ -488,7 +481,6 @@ ul { padding: 0; list-style: none; }
   /* first screen: the headline lifts line by line, the mark comes up and keeps hovering like a bird on the wind */
   .hero::before { animation: drift 36s linear infinite; }
   .hero::after { animation: glow 14s ease-in-out infinite alternate; }
-  .hero__art::before { animation: spin 150s linear infinite; }
   .hero h1 .line > span { animation: lift 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .hero h1 .line + .line > span { animation-delay: 0.14s; }
   .hero__lead { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both; }
@@ -520,11 +512,11 @@ ul { padding: 0; list-style: none; }
 @media (max-width: 860px) {
   html { scroll-padding-top: 16px; }
   /* phones: logo and cart on the first row, the four sections on the second; the header scrolls away */
-  .site-header { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 14px; padding-block: 16px 10px; }
-  .site-header .brand { order: -1; width: 100%; }
-  .site-header .logo-word { width: 150px; }
+  .site-header { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 14px; padding-block: 12px 10px; }
+  .site-header .brand { order: -1; display: flex; align-items: center; width: 100%; min-height: 34px; }
+  .site-header .logo-word { width: 116px; }
   .nav { display: contents; }
-  .nav a[href="cart.html"] { position: absolute; top: 12px; right: var(--gutter); }
+  .nav a[href="cart.html"] { position: absolute; top: 12px; right: var(--gutter); padding-left: 13px; }
   .nav a { font-size: 0.66rem; letter-spacing: 0.08em; }
   .nav .wide { display: none; }
 
@@ -532,9 +524,10 @@ ul { padding: 0; list-style: none; }
   .hero h1 { margin-inline: auto; }
   .hero__art { order: -1; }
   .hero .logo-mark { width: 170px; }
-  .ticker span { padding-block: 12px; font-size: 1rem; }
+  .ticker span { padding-block: 13px; font-size: 0.85rem; }
   .ticker span::after { margin-inline: 22px; }
-  .band { height: 74px; -webkit-mask-size: 80px 74px; mask-size: 80px 74px; }
+  .band { height: 111px; }
+  .band::before { -webkit-mask-size: 80px 74px; mask-size: 80px 74px; }
 
   .arcade { grid-template-columns: 1fr; max-width: 340px; margin-inline: auto; }
   .arcade .item:nth-child(n) { margin-top: 0; }

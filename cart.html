@@ -35,16 +35,30 @@
       <section id="cart-items" aria-label="Товары в корзине"></section>
       <form class="checkout" id="checkout">
         <h2>Оформление заказа</h2>
-        <label class="field"><span>Имя</span><input name="name" autocomplete="name" required maxlength="80"></label>
-        <label class="field"><span>Телефон</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required minlength="10" maxlength="20" placeholder="+7"></label>
-        <label class="field"><span>Город</span><input name="city" autocomplete="address-level2" required maxlength="80"></label>
+        <label class="field"><span>ФИО</span><input name="name" autocomplete="name" required maxlength="120"></label>
+        <label class="field"><span>Способ связи</span>
+          <select name="contact" required>
+            <option>Telegram</option>
+            <option>WhatsApp</option>
+            <option>Звонок</option>
+            <option>Почта</option>
+          </select></label>
+        <label class="field"><span>Номер телефона</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required minlength="10" maxlength="20" placeholder="+7"></label>
+        <label class="field"><span>Почта</span><input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
         <fieldset>
           <legend>Доставка <span class="demo">демо</span></legend>
           <div id="delivery-options"></div>
+          <p class="hint">Стоимость пока условная: точный расчёт появится после подключения служб доставки.</p>
         </fieldset>
+        <label class="field"><span>Город</span><input name="city" autocomplete="address-level2" required maxlength="80"></label>
         <label class="field"><span>Адрес или пункт выдачи</span><textarea name="address" autocomplete="street-address" maxlength="300"></textarea></label>
-        <label class="field"><span>Комментарий к заказу</span><textarea name="comment" maxlength="500"></textarea></label>
-        <p class="hint">Оплата: способ появится после подключения платёжного сервиса.</p>
+        <label class="field"><span>Комментарий</span><textarea name="comment" maxlength="500"></textarea></label>
+        <label class="field"><span>Промокод</span><input name="promo" autocomplete="off" maxlength="40"></label>
+        <fieldset>
+          <legend>Оплата <span class="demo">демо</span></legend>
+          <label class="choice"><input type="radio" name="payment" value="card" checked><span>Банковской картой</span></label>
+          <p class="hint">Оплата и промокоды заработают после подключения платёжного сервиса.</p>
+        </fieldset>
         <div class="totals">
           <div><span>Товары</span><span id="sum-goods"></span></div>
           <div><span>Доставка</span><span id="sum-delivery"></span></div>

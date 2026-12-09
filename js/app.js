@@ -5,11 +5,10 @@ const CART_KEY = 'uneclet.cart';
 const MAX_QTY = 99;
 const TONES = ['sand', 'gold', 'terra'];
 
-// Demo tariffs until the client names real delivery services.
+// The client's two delivery services. Prices are placeholders until the real calculation is connected.
 const DELIVERY = [
-  { id: 'pickup-point', name: 'До пункта выдачи', price: 300 },
-  { id: 'courier', name: 'Курьером до двери', price: 500 },
-  { id: 'post', name: 'Почтой России', price: 350 },
+  { id: 'cdek', name: 'СДЭК', price: 300 },
+  { id: 'yandex', name: 'Яндекс Доставка', price: 500 },
 ];
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -17,6 +16,13 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const money = (n) => `${Number(n).toLocaleString('ru-RU')} ₽`;
 const demoTag = (p) => (p.demo ? ' <span class="demo">демо</span>' : '');
 const clampQty = (n) => Math.min(MAX_QTY, Math.max(0, Math.trunc(Number(n)) || 0));
+
+// stock: an optional whole number from the admin panel. Without it the product is not limited and nothing is shown.
+const hasStock = (p) => Number.isInteger(p.stock) && p.stock >= 0;
+const maxQty = (p) => (hasStock(p) ? Math.min(p.stock, MAX_QTY) : MAX_QTY);
+const fitQty = (p, n) => Math.min(maxQty(p), Math.max(1, clampQty(n))); // 1..stock; 0 when nothing is left
+const stockNote = (p, tag = 'p') =>
+  (hasStock(p) ? `<${tag} class="stock">${p.stock ? `В наличии: ${p.stock} шт.` : 'Нет в наличии'}</${tag}>` : '');
 
 // ---------- cart: { [productId]: quantity } ----------
 
@@ -69,12 +75,14 @@ function watchReveals(root = document) {
   root.querySelectorAll('[data-reveal]').forEach((el) => (seen ? seen.observe(el) : el.classList.add('in')));
 }
 
-function addToCart(id, qty, button) {
-  setQty(id, clampQty(cart[id]) + qty);
+function addToCart(p, qty, button) {
+  const before = clampQty(cart[p.id]);
+  setQty(p.id, Math.min(maxQty(p), before + qty));
   if (!button) return;
-  const label = button.textContent;
-  button.textContent = 'Добавлено';
-  setTimeout(() => { button.textContent = label; }, 1200);
+  button.dataset.label ??= button.textContent; // a second quick click must not remember "Добавлено" as the label
+  button.textContent = clampQty(cart[p.id]) > before ? 'Добавлено' : 'Больше нет';
+  clearTimeout(button.timer);
+  button.timer = setTimeout(() => { button.textContent = button.dataset.label; }, 1200);
 }
 
 // ---------- shared pieces ----------
@@ -87,9 +95,9 @@ const arch = (p, i, tag = 'a') =>
 const sunArch = (p, i, tag) =>
   `<div class="sunarch sunarch--${TONES[i % TONES.length]}" data-reveal style="--i: ${i % 3}">${arch(p, i, tag)}<span class="sun"></span></div>`;
 
-const stepper = (qty, label) =>
+const stepper = (qty, label, max) =>
   `<span class="qty"><button type="button" data-step="-1" aria-label="Меньше">−</button>` +
-  `<input type="number" inputmode="numeric" min="1" max="${MAX_QTY}" value="${qty}" aria-label="${esc(label)}">` +
+  `<input type="number" inputmode="numeric" min="1" max="${max}" value="${qty}" aria-label="${esc(label)}">` +
   `<button type="button" data-step="1" aria-label="Больше">+</button></span>`;
 
 // ---------- home: catalog ----------
@@ -105,12 +113,13 @@ function home(products) {
       ${sunArch(p, i)}
       <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
       <p class="item__price">${money(p.price)}${demoTag(p)}</p>
-      <button class="btn btn--line" type="button" data-add="${p.id}">В корзину</button>
+      ${stockNote(p)}
+      <button class="btn btn--line" type="button" data-add="${p.id}"${maxQty(p) ? '' : ' disabled'}>В корзину</button>
     </article>`).join('');
   watchReveals(box);
   box.addEventListener('click', (e) => {
     const button = e.target.closest('[data-add]');
-    if (button) addToCart(button.dataset.add, 1, button);
+    if (button) addToCart(products.find((p) => String(p.id) === button.dataset.add), 1, button);
   });
 }
 
@@ -132,20 +141,21 @@ function product(products) {
       <div>
         <h1>${esc(p.name)}</h1>
         <p class="product__price">${money(p.price)}${demoTag(p)}</p>
+        ${stockNote(p)}
         <p class="product__text">${esc(p.description || '')}</p>
         <dl class="specs">${(p.specs || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
         <div class="buy">
-          ${stepper(1, 'Количество')}
-          <button class="btn" type="button" id="buy">В корзину</button>
+          ${maxQty(p) ? stepper(1, 'Количество', maxQty(p)) : ''}
+          <button class="btn" type="button" id="buy"${maxQty(p) ? '' : ' disabled'}>В корзину</button>
         </div>
       </div>
     </div>`;
   watchReveals(box);
-  const input = $('.qty input', box);
+  const input = $('.qty input', box); // absent when the product is out of stock
   box.addEventListener('click', (e) => {
     const step = e.target.closest('[data-step]');
-    if (step) input.value = Math.max(1, clampQty(input.value) + Number(step.dataset.step));
-    if (e.target.id === 'buy') addToCart(p.id, Math.max(1, clampQty(input.value)), e.target);
+    if (step) input.value = fitQty(p, clampQty(input.value) + Number(step.dataset.step));
+    if (e.target.id === 'buy') addToCart(p, fitQty(p, input.value), e.target);
   });
 }
 
@@ -155,7 +165,8 @@ function cartPage(products) {
   const items = $('#cart-items');
   const form = $('#checkout');
   const byId = new Map(products.map((p, i) => [String(p.id), { p, i }]));
-  Object.keys(cart).forEach((id) => { if (!byId.has(id)) setQty(id, 0); }); // product was removed from the catalog
+  // drop products removed from the catalog and trim quantities to what is left in stock
+  Object.keys(cart).forEach((id) => setQty(id, byId.has(id) ? Math.min(cart[id], maxQty(byId.get(id).p)) : 0));
 
   $('#delivery-options').innerHTML = DELIVERY.map((d, n) => `
     <label class="choice"><input type="radio" name="delivery" value="${d.id}"${n ? '' : ' checked'} required>
@@ -180,8 +191,8 @@ function cartPage(products) {
           ${arch(p, i)}
           <a class="line__name" href="product.html?id=${p.id}">${esc(p.name)}</a>
           <span class="line__sum">${money(p.price * cart[id])}</span>
-          <span class="line__ctrl">${stepper(cart[id], `Количество: ${p.name}`)}
-            <button class="line__remove" type="button" data-remove>Убрать</button></span>
+          <span class="line__ctrl">${stepper(cart[id], `Количество: ${p.name}`, maxQty(p))}
+            <button class="line__remove" type="button" data-remove>Убрать</button>${stockNote(p, 'span')}</span>
         </div>`;
     }).join('');
     totals();
@@ -191,14 +202,14 @@ function cartPage(products) {
     const id = e.target.closest('.line')?.dataset.id;
     if (!id) return;
     const step = e.target.closest('[data-step]');
-    if (step) setQty(id, Math.max(1, cart[id] + Number(step.dataset.step)));
+    if (step) setQty(id, fitQty(byId.get(id).p, cart[id] + Number(step.dataset.step)));
     else if (e.target.closest('[data-remove]')) setQty(id, 0);
     else return;
     render();
   });
   items.addEventListener('change', (e) => {
     const id = e.target.closest('.line')?.dataset.id;
-    if (id && e.target.matches('.qty input')) { setQty(id, Math.max(1, clampQty(e.target.value))); render(); }
+    if (id && e.target.matches('.qty input')) { setQty(id, fitQty(byId.get(id).p, e.target.value)); render(); }
   });
   form.addEventListener('change', totals);
   form.addEventListener('submit', (e) => {

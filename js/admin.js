@@ -117,7 +117,7 @@ function render() {
       <span class="arch arch--${TONES[i % TONES.length]}"><img src="${esc(fresh.get(p.image) || p.image)}" alt=""></span>
       <div class="row__main">
         <b>${esc(p.name)}</b>
-        <span>${money(p.price)}${p.hidden ? ', скрыт с сайта' : ''}</span>
+        <span>${money(p.price)}${Number.isInteger(p.stock) ? `, в наличии ${p.stock} шт.` : ''}${p.hidden ? ', скрыт с сайта' : ''}</span>
       </div>
       <div class="row__actions">
         <button type="button" data-act="up" aria-label="Поднять выше"${i ? '' : ' disabled'}>↑</button>
@@ -164,6 +164,7 @@ function openEditor(p) {
   $('#editor-error').textContent = '';
   form.name.value = p ? p.name : '';
   form.price.value = p ? p.price : '';
+  form.stock.value = p && Number.isInteger(p.stock) ? p.stock : '';
   form.description.value = p ? p.description || '' : '';
   form.specs.value = p ? specsToText(p.specs) : '';
   form.visible.checked = p ? !p.hidden : true;
@@ -182,6 +183,12 @@ async function submitEditor(e) {
     $('#editor-error').textContent = 'Цена должна быть числом от нуля.';
     return;
   }
+  const stockText = form.stock.value.trim(); // empty = the product is not limited
+  const stock = Number(stockText);
+  if (stockText && (!Number.isInteger(stock) || stock < 0)) {
+    $('#editor-error').textContent = 'Количество в наличии должно быть целым числом от нуля.';
+    return;
+  }
   let uploaded = '';
   const ok = await run(async () => {
     if (file) uploaded = await uploadPhoto(file, id);
@@ -193,6 +200,7 @@ async function submitEditor(e) {
       description: form.description.value.trim(),
       specs: textToSpecs(form.specs.value),
     };
+    if (stockText) item.stock = stock;
     if (!form.visible.checked) item.hidden = true;
     const next = old ? products.map((p) => (p === old ? item : p)) : [...products, item];
     try {
