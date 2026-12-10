@@ -23,6 +23,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* without this any "display" rule below (.cart is a grid) would show an element marked hidden */
+[hidden] { display: none !important; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 96px; }
 

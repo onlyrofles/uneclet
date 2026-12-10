@@ -1,6 +1,4 @@
-/* UNECLET admin panel: loaded after styles.css and reuses its tokens, buttons, fields and arches. */
-
-[hidden] { display: none !important; }
+/* UNECLET admin panel: loaded after styles.css and reuses its tokens, buttons, fields, arches and the [hidden] rule. */
 
 .admin-header {
   display: flex;
