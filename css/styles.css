@@ -450,6 +450,9 @@ ul { padding: 0; list-style: none; }
 .totals div { display: flex; justify-content: space-between; padding: 3px 0; }
 .totals .totals__sum { margin-top: 6px; font-size: 1.25rem; font-weight: 600; }
 .checkout .btn { width: 100%; margin-top: 20px; }
+.checkout .btn:disabled { opacity: 0.6; cursor: progress; }
+.form-error { margin-top: 12px; color: var(--bordeaux); font-weight: 500; }
+.form-error:empty { display: none; }
 
 /* ---------- motion ----------
    Everything here is switched off for people who ask the system for less motion,

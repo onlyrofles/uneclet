@@ -30,19 +30,14 @@
 
   <main class="wrap page" id="cart-page" data-products>
     <h1 class="page-title">Корзина</h1>
+    <p class="form-error" id="cart-changed" role="alert"></p>
     <p class="notice" id="cart-empty" hidden>В корзине пока пусто. <a href="index.html#catalog">Выбрать плечики</a></p>
     <div class="cart" id="cart-full" hidden>
       <section id="cart-items" aria-label="Товары в корзине"></section>
       <form class="checkout" id="checkout">
         <h2>Оформление заказа</h2>
         <label class="field"><span>ФИО</span><input name="name" autocomplete="name" required maxlength="120"></label>
-        <label class="field"><span>Способ связи</span>
-          <select name="contact" required>
-            <option>Telegram</option>
-            <option>WhatsApp</option>
-            <option>Звонок</option>
-            <option>Почта</option>
-          </select></label>
+        <label class="field"><span>Удобный способ связи</span><input name="contact" maxlength="120" placeholder="Например: Telegram @имя, WhatsApp, звонок после 18:00"></label>
         <label class="field"><span>Номер телефона</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required minlength="10" maxlength="20" placeholder="+7"></label>
         <label class="field"><span>Почта</span><input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
         <fieldset>
@@ -53,11 +48,10 @@
         <label class="field"><span>Город</span><input name="city" autocomplete="address-level2" required maxlength="80"></label>
         <label class="field"><span>Адрес или пункт выдачи</span><textarea name="address" autocomplete="street-address" maxlength="300"></textarea></label>
         <label class="field"><span>Комментарий</span><textarea name="comment" maxlength="500"></textarea></label>
-        <label class="field"><span>Промокод</span><input name="promo" autocomplete="off" maxlength="40"></label>
         <fieldset>
           <legend>Оплата <span class="demo">демо</span></legend>
           <label class="choice"><input type="radio" name="payment" value="card" checked><span>Банковской картой</span></label>
-          <p class="hint">Оплата и промокоды заработают после подключения платёжного сервиса.</p>
+          <p class="hint">Оплата заработает после подключения платёжного сервиса.</p>
         </fieldset>
         <div class="totals">
           <div><span>Товары</span><span id="sum-goods"></span></div>
@@ -66,6 +60,7 @@
         </div>
         <label class="choice"><input type="checkbox" name="agree" required><span>Согласен на обработку персональных данных</span></label>
         <button class="btn" type="submit">Оформить заказ</button>
+        <p class="form-error" id="checkout-error" role="alert"></p>
       </form>
     </div>
   </main>

@@ -1,11 +1,20 @@
-// UNECLET storefront: catalog, product page, cart and demo checkout.
-// Products come from data/products.json; the future admin backend will serve the same shape.
+// UNECLET storefront: catalog, product page, cart and checkout.
+// Products come from data/products.json (edited in the admin panel); orders go to the order server.
+
+// The order server (uniclet/crm, outside this public repository). On this computer it is crm/dev.mjs.
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const ORDERS_API = LOCAL ? `http://${location.hostname}:8808` : 'https://uneclet-orders.telegram-bots-demo.workers.dev';
+// A request that gets no answer is given up after this long (old browsers without AbortSignal.timeout just wait)
+const limit = (ms) => (AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+// Checkout fields as the customer sees them, for the server's "this field is wrong" answer
+const FIELD_NAMES = { name: 'ФИО', contact: 'Удобный способ связи', phone: 'Номер телефона', email: 'Почта', city: 'Город', address: 'Адрес или пункт выдачи', comment: 'Комментарий' };
 
 const CART_KEY = 'uneclet.cart';
 const MAX_QTY = 99;
 const TONES = ['sand', 'gold', 'terra'];
 
 // The client's two delivery services. Prices are placeholders until the real calculation is connected.
+// The order server keeps the same table (crm/src/index.js) and refuses an order whose sum differs.
 const DELIVERY = [
   { id: 'cdek', name: 'СДЭК', price: 300 },
   { id: 'yandex', name: 'Яндекс Доставка', price: 500 },
@@ -164,9 +173,15 @@ function product(products) {
 function cartPage(products) {
   const items = $('#cart-items');
   const form = $('#checkout');
-  const byId = new Map(products.map((p, i) => [String(p.id), { p, i }]));
-  // drop products removed from the catalog and trim quantities to what is left in stock
-  Object.keys(cart).forEach((id) => setQty(id, byId.has(id) ? Math.min(cart[id], maxQty(byId.get(id).p)) : 0));
+  const note = $('#checkout-error');
+  const button = $('button[type="submit"]', form);
+  let byId;
+  // Takes a catalog into the page: drops products removed from it and trims quantities to what is left in stock
+  function useCatalog(list) {
+    byId = new Map(list.map((p, i) => [String(p.id), { p, i }]));
+    Object.keys(cart).forEach((id) => setQty(id, byId.has(id) ? Math.min(cart[id], maxQty(byId.get(id).p)) : 0));
+  }
+  useCatalog(products);
 
   $('#delivery-options').innerHTML = DELIVERY.map((d, n) => `
     <label class="choice"><input type="radio" name="delivery" value="${d.id}"${n ? '' : ' checked'} required>
@@ -178,6 +193,7 @@ function cartPage(products) {
     $('#sum-goods').textContent = money(goods);
     $('#sum-delivery').textContent = money(delivery);
     $('#sum-total').textContent = money(goods + delivery);
+    return goods + delivery;
   }
 
   function render() {
@@ -212,15 +228,63 @@ function cartPage(products) {
     if (id && e.target.matches('.qty input')) { setQty(id, fitQty(byId.get(id).p, e.target.value)); render(); }
   });
   form.addEventListener('change', totals);
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    // Demo checkout: nothing is sent anywhere until orders and payment are connected.
-    Object.keys(cart).forEach((id) => setQty(id, 0));
-    $('#cart-page').innerHTML = `
-      <h1 class="page-title">Заказ оформлен в демо-режиме</h1>
-      <p class="notice">Данные никуда не отправлены: приём заказов, расчёт доставки и оплату подключим на следующем этапе.
-        <a href="index.html#catalog">Вернуться в каталог</a></p>`;
-    scrollTo(0, 0);
+    if (button.disabled) return; // a second click while the order is on its way
+    const caption = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Отправляем…';
+    note.textContent = '';
+    $('#cart-changed').textContent = '';
+    const data = new FormData(form);
+    const text = (name) => String(data.get(name) || '');
+    // The server takes names and prices from the catalog itself; "total" is only what the customer saw
+    const order = {
+      items: Object.entries(cart).map(([id, qty]) => ({ id: Number(id), qty })),
+      name: text('name'), contact: text('contact'), phone: text('phone'), email: text('email'),
+      delivery: text('delivery'), city: text('city'), address: text('address'), comment: text('comment'),
+      agree: data.get('agree') !== null, total: totals(),
+    };
+    let res = null;
+    try {
+      res = await fetch(`${ORDERS_API}/api/orders`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order), signal: limit(15000),
+      });
+    } catch { /* no connection or no answer in time: the generic message below */ }
+    if (res && res.status === 201) {
+      const { number } = await res.json();
+      Object.keys(cart).forEach((id) => setQty(id, 0));
+      // Test stage: the order is stored, payment is not connected yet
+      $('#cart-page').innerHTML = `
+        <h1 class="page-title" tabindex="-1">Заказ № ${Number(number)} принят</h1>
+        <p class="notice">Оплата пока не подключена: мы свяжемся с вами, чтобы подтвердить заказ.
+          <a href="index.html#catalog">Вернуться в каталог</a></p>`;
+      scrollTo(0, 0);
+      $('#cart-page h1').focus(); // screen readers announce the result
+      return;
+    }
+    button.disabled = false;
+    button.textContent = caption;
+    if (res && res.status === 409) {
+      // What the customer sees is out of date: read the catalog again, past the browser's and the CDN's copies
+      try {
+        const fresh = await fetch(`data/products.json?t=${Date.now()}`, { cache: 'no-store', signal: limit(15000) }).then((r) => r.json());
+        useCatalog(fresh.filter((p) => !p.hidden));
+        render();
+      } catch { /* the old view stays, the message still asks to check the cart */ }
+      if (!Object.keys(cart).length) { // the form is hidden with the empty cart: say why right where the customer looks
+        $('#cart-changed').textContent = 'Товара из вашей корзины больше нет в продаже.';
+        return;
+      }
+    }
+    let field = '';
+    if (res && res.status === 400) field = (await res.json().catch(() => ({}))).field;
+    if (FIELD_NAMES[field]) form.elements[field].focus();
+    note.textContent = {
+      400: FIELD_NAMES[field] ? `Проверьте поле «${FIELD_NAMES[field]}».` : 'Проверьте, правильно ли заполнены поля.',
+      409: 'Цены или наличие изменились. Проверьте корзину и отправьте заказ ещё раз.',
+      429: 'Слишком много заказов за час. Попробуйте позже.',
+    }[res && res.status] || 'Не получилось отправить заказ. Проверьте интернет и попробуйте ещё раз.';
   });
   render();
 }

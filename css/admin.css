@@ -69,7 +69,50 @@
 .editor__buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .editor input[type="file"] { padding: 8px; font-size: 0.85rem; }
 
+/* ---------- orders page ---------- */
+
+.toolbar a.btn { text-decoration: none; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.filters button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(61, 41, 29, 0.4);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: 500 0.9rem var(--f-text);
+  cursor: pointer;
+}
+.filters button:hover { border-color: var(--bordeaux); }
+.filters button[aria-pressed="true"] { border-color: var(--wine); background: var(--wine); color: var(--paper); }
+.filters b { margin-left: 4px; font-weight: 600; }
+
+.orders { display: grid; gap: 16px; margin: 8px 0 0; padding: 0; list-style: none; }
+.orders__empty { padding: 20px 0; color: rgba(61, 41, 29, 0.75); }
+.order { padding: clamp(16px, 2.4vw, 26px); border: 1px solid var(--gold); border-radius: 20px; background: rgba(255, 255, 255, 0.5); }
+.order p { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.order a { color: var(--bordeaux); }
+.order__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.order__num { font: 500 1.35rem/1.2 var(--f-heading); color: var(--wine); }
+.order__name { font-weight: 600; }
+.order__status { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 0.9rem; }
+.order__status select {
+  padding: 8px 12px;
+  border: 1px solid rgba(61, 41, 29, 0.4);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: 500 0.95rem var(--f-text);
+}
+.order__items { margin: 14px 0 0; padding: 12px 0; border-top: 1px solid rgba(61, 41, 29, 0.2); border-bottom: 1px solid rgba(61, 41, 29, 0.2); list-style: none; }
+.order__items li { display: flex; justify-content: space-between; gap: 16px; padding: 2px 0; }
+.order__items li span:first-child { overflow-wrap: anywhere; }
+.order__items li span:last-child { white-space: nowrap; }
+.order__items .order__total { margin-top: 6px; font-weight: 600; }
+
 @media (max-width: 700px) {
+  .order__status { margin-left: 0; width: 100%; }
   .row { grid-template-columns: 56px minmax(0, 1fr); }
   .row__actions { grid-column: 1 / -1; }
   .editor__grid { grid-template-columns: minmax(0, 1fr); }

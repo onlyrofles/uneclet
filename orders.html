@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказы — UNECLET</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <header class="admin-header">
+    <a href="index.html" aria-label="UNECLET, открыть сайт"><span class="logo-word"></span></a>
+    <span>Заказы</span>
+  </header>
+
+  <main class="wrap page">
+    <section id="login">
+      <h1 class="page-title">Вход</h1>
+      <form class="login" id="login-form">
+        <label class="field"><span>Ключ для заказов</span>
+          <input name="key" type="password" autocomplete="current-password" required></label>
+        <p class="hint">Ключ выдаёт разработчик сайта. Это не тот ключ, что для товаров. Он запоминается только в этом браузере.</p>
+        <button class="btn" type="submit">Войти</button>
+        <p class="status status--error" id="login-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="toolbar">
+        <h1 class="page-title">Заказы</h1>
+        <a class="btn btn--line" href="admin.html">Товары</a>
+        <button class="btn" type="button" id="refresh">Обновить</button>
+        <button class="btn btn--line" type="button" id="logout">Выйти</button>
+      </div>
+      <p class="hint">Тестовый режим: оплата не подключена, цены доставки условные. Новые заказы появляются после «Обновить».</p>
+      <div class="filters" id="filters" role="group" aria-label="Статус заказов"></div>
+      <p class="status" id="status" role="status"></p>
+      <ul class="orders" id="list"></ul>
+    </section>
+  </main>
+
+  <script src="js/orders.js"></script>
+</body>
+</html>
