@@ -48,9 +48,10 @@
       <h2 id="editor-title">Новый товар</h2>
       <div class="editor__grid">
         <div>
-          <span class="arch"><img id="photo-preview" src="img/product-1.svg" alt="Как фото выглядит в каталоге"></span>
-          <label class="field"><span>Фото</span><input name="photo" type="file" accept="image/*"></label>
-          <p class="hint">В каталоге фото обрезается по арке. Лучше всего подходит вертикальный снимок.</p>
+          <span class="arch"><img id="photo-preview" src="img/product-1.svg" alt="Как первое фото выглядит в каталоге"></span>
+          <ul class="photos" id="photos" aria-label="Фото товара"></ul>
+          <label class="field"><span>Добавить фото</span><input name="photo" type="file" accept="image/*" multiple></label>
+          <p class="hint">Можно выбрать несколько снимков сразу. Первое фото — главное, остальные покупатель листает стрелками. В каталоге фото обрезается по арке, лучше всего подходят вертикальные снимки.</p>
         </div>
         <div>
           <label class="field"><span>Название</span><input name="name" required maxlength="100" autofocus></label>
@@ -61,6 +62,8 @@
           <label class="field"><span>Характеристики</span><textarea name="specs" maxlength="1000" rows="3" placeholder="Материал: бархат"></textarea></label>
           <p class="hint">Каждая характеристика с новой строки: название, двоеточие, значение.</p>
           <label class="choice"><input name="visible" type="checkbox" checked><span>Показывать на сайте</span></label>
+          <label class="choice"><input name="soon" type="checkbox"><span>Скоро в продаже</span></label>
+          <p class="hint">Товар виден в каталоге с надписью «Скоро», без цены и без кнопки «В корзину».</p>
         </div>
       </div>
       <p class="status status--error" id="editor-error" role="alert"></p>

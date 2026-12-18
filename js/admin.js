@@ -26,6 +26,11 @@ let products = [];
 let sha = ''; // version of products.json we loaded: GitHub refuses a save if the file changed since
 let busy = false;
 const fresh = new Map(); // photo path -> local preview; a just-uploaded photo is not on the site yet
+let draft = []; // photos in the open editor, in order: { path } already stored, or { file, url } still to upload
+
+// Photos of a product: "images" or, in older catalogs, the single "image"
+const pics = (p) => (Array.isArray(p.images) && p.images.length ? p.images : [p.image]).filter(Boolean);
+const shown = (path) => fresh.get(path) || path;
 
 // ---------- GitHub ----------
 
@@ -85,8 +90,8 @@ async function toJpeg(file) {
   return canvas.toDataURL('image/jpeg', 0.86).split(',')[1];
 }
 
-async function uploadPhoto(file, id) {
-  const path = `${PHOTO_DIR}p${id}-${Date.now()}.jpg`;
+async function uploadPhoto(file, id, n = 0) {
+  const path = `${PHOTO_DIR}p${id}-${Date.now()}-${n}.jpg`;
   await gh('PUT', filePath(path), { message: `Photo for product ${id}`, content: await toJpeg(file), branch: BRANCH });
   fresh.set(path, URL.createObjectURL(file));
   return path;
@@ -114,10 +119,10 @@ function status(text, isError) {
 function render() {
   $('#list').innerHTML = products.map((p, i) => `
     <li class="row${p.hidden ? ' row--hidden' : ''}" data-id="${p.id}">
-      <span class="arch arch--${TONES[i % TONES.length]}"><img src="${esc(fresh.get(p.image) || p.image)}" alt=""></span>
+      <span class="arch arch--${TONES[i % TONES.length]}"><img src="${esc(shown(pics(p)[0] || 'img/product-1.svg'))}" alt=""></span>
       <div class="row__main">
         <b>${esc(p.name)}</b>
-        <span>${money(p.price)}${Number.isInteger(p.stock) ? `, в наличии ${p.stock} шт.` : ''}${p.hidden ? ', скрыт с сайта' : ''}</span>
+        <span>${p.soon ? 'скоро в продаже' : money(p.price)}${Number.isInteger(p.stock) ? `, в наличии ${p.stock} шт.` : ''}${pics(p).length > 1 ? `, фото: ${pics(p).length}` : ''}${p.hidden ? ', скрыт с сайта' : ''}</span>
       </div>
       <div class="row__actions">
         <button type="button" data-act="up" aria-label="Поднять выше"${i ? '' : ' disabled'}>↑</button>
@@ -168,8 +173,36 @@ function openEditor(p) {
   form.description.value = p ? p.description || '' : '';
   form.specs.value = p ? specsToText(p.specs) : '';
   form.visible.checked = p ? !p.hidden : true;
-  $('#photo-preview').src = p ? fresh.get(p.image) || p.image : 'img/product-1.svg';
+  form.soon.checked = Boolean(p && p.soon);
+  draft = p ? pics(p).map((path) => ({ path })) : [];
+  drawPhotos();
   $('#editor').showModal();
+}
+
+// The photo strip in the editor: arrows change the order, the cross takes a photo out
+function drawPhotos() {
+  const src = (d) => d.url || shown(d.path);
+  $('#photo-preview').src = draft.length ? src(draft[0]) : 'img/product-1.svg';
+  $('#photos').innerHTML = draft.map((d, n) => `
+    <li data-n="${n}"><img src="${esc(src(d))}" alt="Фото ${n + 1}${n ? '' : ', главное'}">
+      <span class="photos__ctrl">
+        <button type="button" data-ph="left" aria-label="Фото ${n + 1}: раньше"${n ? '' : ' disabled'}>←</button>
+        <button type="button" data-ph="del" aria-label="Фото ${n + 1}: убрать">×</button>
+        <button type="button" data-ph="right" aria-label="Фото ${n + 1}: позже"${n < draft.length - 1 ? '' : ' disabled'}>→</button>
+      </span></li>`).join('');
+}
+
+function onPhotoClick(e) {
+  const button = e.target.closest('[data-ph]');
+  if (!button || busy) return;
+  const n = Number(button.closest('li').dataset.n);
+  const act = button.dataset.ph;
+  if (act === 'del') draft.splice(n, 1);
+  else {
+    const m = act === 'left' ? n - 1 : n + 1;
+    [draft[n], draft[m]] = [draft[m], draft[n]];
+  }
+  drawPhotos();
 }
 
 async function submitEditor(e) {
@@ -177,7 +210,6 @@ async function submitEditor(e) {
   const form = e.target;
   const old = products.find((p) => String(p.id) === form.dataset.id);
   const id = old ? old.id : products.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0) + 1;
-  const file = form.photo.files[0];
   const price = Math.round(Number(form.price.value));
   if (!Number.isFinite(price) || price < 0) {
     $('#editor-error').textContent = 'Цена должна быть числом от нуля.';
@@ -189,27 +221,39 @@ async function submitEditor(e) {
     $('#editor-error').textContent = 'Количество в наличии должно быть целым числом от нуля.';
     return;
   }
-  let uploaded = '';
+  const uploaded = [];
   const ok = await run(async () => {
-    if (file) uploaded = await uploadPhoto(file, id);
-    const item = {
-      id,
-      name: form.name.value.trim(),
-      price,
-      image: uploaded || (old ? old.image : 'img/product-1.svg'),
-      description: form.description.value.trim(),
-      specs: textToSpecs(form.specs.value),
-    };
-    if (stockText) item.stock = stock;
-    if (!form.visible.checked) item.hidden = true;
-    const next = old ? products.map((p) => (p === old ? item : p)) : [...products, item];
+    const images = [];
     try {
+      for (const [n, d] of draft.entries()) {
+        if (d.path) { images.push(d.path); continue; }
+        status(`Загружаем фото ${n + 1} из ${draft.length}…`);
+        const path = await uploadPhoto(d.file, id, n);
+        uploaded.push(path);
+        images.push(path);
+      }
+      if (!images.length) images.push('img/product-1.svg');
+      const item = {
+        id,
+        name: form.name.value.trim(),
+        price,
+        image: images[0], // the first photo, for anything that reads only one
+        images,
+        description: form.description.value.trim(),
+        specs: textToSpecs(form.specs.value),
+      };
+      if (stockText) item.stock = stock;
+      if (!form.visible.checked) item.hidden = true;
+      if (form.soon.checked) item.soon = true;
+      const next = old ? products.map((p) => (p === old ? item : p)) : [...products, item];
+      status('Сохраняем…');
       await saveCatalog(next, `${old ? 'Update' : 'Add'} product ${id}`);
     } catch (err) {
-      await removePhoto(uploaded); // the catalog was not saved: do not leave the new photo behind
+      // the catalog was not saved: do not leave the new photos behind
+      for (const path of uploaded) await removePhoto(path);
       throw err;
     }
-    if (uploaded && old) await removePhoto(old.image);
+    if (old) for (const path of pics(old)) if (!images.includes(path)) await removePhoto(path);
   });
   if (ok) $('#editor').close();
   else $('#editor-error').textContent = $('#status').textContent;
@@ -238,7 +282,7 @@ function onListClick(e) {
   }
   return run(async () => {
     await saveCatalog(products.filter((x) => x !== p), `Delete product ${p.id}`);
-    await removePhoto(p.image);
+    for (const path of pics(p)) await removePhoto(path);
   }, LOCAL ? 'Товар удалён.' : 'Товар удалён. С сайта он пропадёт через 1–2 минуты.');
 }
 
@@ -281,9 +325,11 @@ $('#list').addEventListener('click', onListClick);
 $('#editor-form').addEventListener('submit', submitEditor);
 $('#editor-cancel').addEventListener('click', () => $('#editor').close());
 $('#editor-form').photo.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (file) $('#photo-preview').src = URL.createObjectURL(file);
+  for (const file of e.target.files) draft.push({ file, url: URL.createObjectURL(file) });
+  e.target.value = ''; // the same file can be chosen again after it was taken out
+  drawPhotos();
 });
+$('#photos').addEventListener('click', onPhotoClick);
 
 let saved = '';
 try { saved = localStorage.getItem(TOKEN_KEY) || ''; } catch { /* storage blocked: ask for the key every time */ }

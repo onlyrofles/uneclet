@@ -30,6 +30,10 @@ const clampQty = (n) => Math.min(MAX_QTY, Math.max(0, Math.trunc(Number(n)) || 0
 const hasStock = (p) => Number.isInteger(p.stock) && p.stock >= 0;
 const maxQty = (p) => (hasStock(p) ? Math.min(p.stock, MAX_QTY) : MAX_QTY);
 const fitQty = (p, n) => Math.min(maxQty(p), Math.max(1, clampQty(n))); // 1..stock; 0 when nothing is left
+// Photos of a product: "images" (a list from the admin panel) or, in older catalogs, the single "image"
+const pics = (p) => (Array.isArray(p.images) && p.images.length ? p.images : [p.image]).filter(Boolean);
+// "soon": shown in the catalog as coming soon, without a price and not for sale
+const onSale = (p) => !p.soon;
 const stockNote = (p, tag = 'p') =>
   (hasStock(p) ? `<${tag} class="stock">${p.stock ? `В наличии: ${p.stock} шт.` : 'Нет в наличии'}</${tag}>` : '');
 
@@ -96,13 +100,67 @@ function addToCart(p, qty, button) {
 
 // ---------- shared pieces ----------
 
-const arch = (p, i, tag = 'a') =>
-  `<${tag} class="arch arch--${TONES[i % TONES.length]}"${tag === 'a' ? ` href="product.html?id=${p.id}"` : ''}>` +
-  `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></${tag}>`;
+// The arch with the product's photos; only the first one shows until the arrows are used. The cart shows one.
+const arch = (p, i, tag = 'a', all = false) => {
+  const list = all ? pics(p) : pics(p).slice(0, 1);
+  return `<${tag} class="arch arch--${TONES[i % TONES.length]}"${tag === 'a' ? ` href="product.html?id=${p.id}"` : ''}>` +
+    list.map((src, n) => `<img src="${esc(src)}" alt="${n ? '' : esc(p.name)}" loading="lazy"${n ? '' : ' class="on"'}>`).join('') +
+    `</${tag}>`;
+};
+
+// Arrows and dots over an arch with more than one photo
+const gallery = (p) => {
+  const n = pics(p).length;
+  if (n < 2) return '';
+  return '<button class="gal gal--prev" type="button" data-gal="-1" aria-label="Предыдущее фото"></button>' +
+    '<button class="gal gal--next" type="button" data-gal="1" aria-label="Следующее фото"></button>' +
+    `<span class="gal__dots" aria-hidden="true">${'<i></i>'.repeat(n)}</span>`;
+};
 
 // The catalog picture: the arch plus a sun disc on its shoulder, as in the logo. Rises into view on scroll.
 const sunArch = (p, i, tag) =>
-  `<div class="sunarch sunarch--${TONES[i % TONES.length]}" data-reveal style="--i: ${i % 3}">${arch(p, i, tag)}<span class="sun"></span></div>`;
+  `<div class="sunarch sunarch--${TONES[i % TONES.length]}" data-reveal style="--i: ${i % 3}">` +
+  `${arch(p, i, tag, true)}<span class="sun"></span>${gallery(p)}</div>`;
+
+// Shows photo number "to" of the arch's gallery (wraps around at both ends)
+function showPhoto(box, to) {
+  const imgs = box.querySelectorAll('.arch img');
+  if (imgs.length < 2) return;
+  const n = (to + imgs.length) % imgs.length;
+  box.dataset.photo = n;
+  imgs.forEach((img, k) => img.classList.toggle('on', k === n));
+  box.querySelectorAll('.gal__dots i').forEach((dot, k) => dot.classList.toggle('on', k === n));
+}
+
+const photoIndex = (box) => Number(box.dataset.photo) || 0;
+
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('[data-gal]');
+  if (!button) return;
+  const box = button.closest('.sunarch');
+  showPhoto(box, photoIndex(box) + Number(button.dataset.gal));
+});
+
+// A swipe across the arch on a phone turns the photos too; a tap still opens the product
+let swipe = null;
+document.addEventListener('touchstart', (e) => {
+  const box = e.target.closest('.sunarch');
+  swipe = box && box.querySelector('.gal') ? { box, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+}, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!swipe) return;
+  const dx = e.changedTouches[0].clientX - swipe.x;
+  const dy = e.changedTouches[0].clientY - swipe.y;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    showPhoto(swipe.box, photoIndex(swipe.box) + (dx < 0 ? 1 : -1));
+    swipe.box.dataset.swiped = Date.now(); // the click that follows the swipe must not open the product
+  }
+  swipe = null;
+});
+document.addEventListener('click', (e) => {
+  const box = e.target.closest('.sunarch');
+  if (box && Date.now() - Number(box.dataset.swiped || 0) < 500) e.preventDefault();
+}, true);
 
 const stepper = (qty, label, max) =>
   `<span class="qty"><button type="button" data-step="-1" aria-label="Меньше">−</button>` +
@@ -121,14 +179,16 @@ function home(products) {
     <article class="item">
       ${sunArch(p, i)}
       <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
-      <p class="item__price">${money(p.price)}${demoTag(p)}</p>
+      ${onSale(p) ? `<p class="item__price">${money(p.price)}${demoTag(p)}</p>
       ${stockNote(p)}
-      <button class="btn btn--line" type="button" data-add="${p.id}"${maxQty(p) ? '' : ' disabled'}>В корзину</button>
+      <button class="btn btn--line" type="button" data-add="${p.id}"${maxQty(p) ? '' : ' disabled'}>В корзину</button>`
+    : '<p class="item__price soon">Скоро</p>'}
     </article>`).join('');
   watchReveals(box);
   box.addEventListener('click', (e) => {
     const button = e.target.closest('[data-add]');
-    if (button) addToCart(products.find((p) => String(p.id) === button.dataset.add), 1, button);
+    const p = button && products.find((x) => String(x.id) === button.dataset.add);
+    if (p && onSale(p)) addToCart(p, 1, button);
   });
 }
 
@@ -149,14 +209,14 @@ function product(products) {
       ${sunArch(p, i, 'div')}
       <div>
         <h1>${esc(p.name)}</h1>
-        <p class="product__price">${money(p.price)}${demoTag(p)}</p>
-        ${stockNote(p)}
+        ${onSale(p) ? `<p class="product__price">${money(p.price)}${demoTag(p)}</p>
+        ${stockNote(p)}` : '<p class="product__price soon">Скоро в продаже</p>'}
         <p class="product__text">${esc(p.description || '')}</p>
         <dl class="specs">${(p.specs || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-        <div class="buy">
+        ${onSale(p) ? `<div class="buy">
           ${maxQty(p) ? stepper(1, 'Количество', maxQty(p)) : ''}
           <button class="btn" type="button" id="buy"${maxQty(p) ? '' : ' disabled'}>В корзину</button>
-        </div>
+        </div>` : ''}
       </div>
     </div>`;
   watchReveals(box);
@@ -164,7 +224,7 @@ function product(products) {
   box.addEventListener('click', (e) => {
     const step = e.target.closest('[data-step]');
     if (step) input.value = fitQty(p, clampQty(input.value) + Number(step.dataset.step));
-    if (e.target.id === 'buy') addToCart(p, fitQty(p, input.value), e.target);
+    if (e.target.id === 'buy' && onSale(p)) addToCart(p, fitQty(p, input.value), e.target);
   });
 }
 
@@ -178,7 +238,7 @@ function cartPage(products) {
   let byId;
   // Takes a catalog into the page: drops products removed from it and trims quantities to what is left in stock
   function useCatalog(list) {
-    byId = new Map(list.map((p, i) => [String(p.id), { p, i }]));
+    byId = new Map(list.map((p, i) => [String(p.id), { p, i }]).filter(([, v]) => onSale(v.p)));
     Object.keys(cart).forEach((id) => setQty(id, byId.has(id) ? Math.min(cart[id], maxQty(byId.get(id).p)) : 0));
   }
   useCatalog(products);

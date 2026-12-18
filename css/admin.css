@@ -68,6 +68,24 @@
 .editor__grid .arch { margin-top: 16px; }
 .editor__buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .editor input[type="file"] { padding: 8px; font-size: 0.85rem; }
+/* the product's photos in the editor: the first one is the main one */
+.photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.photos li { position: relative; width: 64px; }
+.photos img { display: block; width: 64px; height: 80px; border-radius: 10px; object-fit: cover; }
+.photos li:first-child img { outline: 2px solid var(--gold); outline-offset: 1px; }
+.photos .photos__ctrl { display: flex; justify-content: space-between; margin-top: 4px; }
+.photos button {
+  width: 20px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--umber);
+  font: 600 0.9rem/1 var(--f-text);
+  cursor: pointer;
+}
+.photos button:hover:not(:disabled) { color: var(--bordeaux); }
+.photos button:disabled { opacity: 0.25; cursor: default; }
 
 /* ---------- orders page ---------- */
 

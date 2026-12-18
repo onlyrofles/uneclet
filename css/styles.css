@@ -178,8 +178,10 @@ ul { padding: 0; list-style: none; }
   padding-block: clamp(48px, 8vw, 96px);
 }
 .hero h1 {
-  max-width: 11em;
-  font: 500 clamp(2.5rem, 5.4vw, 4.5rem) / 1.12 var(--f-heading);
+  max-width: 12em;
+  font: 500 clamp(2.1rem, 4.4vw, 3.7rem) / 1.15 var(--f-heading);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .hero__lead {
   margin: 22px 0 36px;
@@ -194,7 +196,7 @@ ul { padding: 0; list-style: none; }
 .hero .logo-mark {
   position: relative;
   width: min(100%, 340px);
-  color: var(--gold);
+  color: var(--paper); /* the client: no yellow in the logo on the first screen */
 }
 
 /* ---------- running line under the hero ---------- */
@@ -266,7 +268,7 @@ ul { padding: 0; list-style: none; }
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: clamp(20px, 3.4vw, 48px);
-  margin-top: clamp(36px, 5vw, 64px);
+  margin-top: clamp(24px, 3vw, 36px);
 }
 .arcade .item:nth-child(3n + 1), .arcade .item:nth-child(3n) { margin-top: clamp(0px, 5vw, 64px); }
 
@@ -280,7 +282,41 @@ ul { padding: 0; list-style: none; }
 }
 .arch--gold { background: var(--gold); }
 .arch--terra { background: var(--terra); }
-.arch img { width: 100%; height: 100%; object-fit: cover; }
+.arch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* a product's photos lie on top of each other; the arrows switch which one shows */
+.sunarch .arch img { opacity: 0; transition: opacity 0.45s ease, scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.sunarch .arch img.on { opacity: 1; }
+.gal {
+  position: absolute;
+  top: 58%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border: 1px solid rgba(73, 15, 13, 0.2);
+  border-radius: 50%;
+  background: rgba(247, 240, 228, 0.88);
+  color: var(--wine);
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+.gal::before { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 0 2px 2px; }
+.gal--prev { left: 10px; }
+.gal--prev::before { margin-left: 4px; transform: rotate(45deg); }
+.gal--next { right: 10px; }
+.gal--next::before { margin-right: 4px; transform: rotate(-135deg); }
+.gal:hover { background: var(--paper); }
+.gal__dots { position: absolute; bottom: 14px; left: 0; right: 0; z-index: 2; display: flex; justify-content: center; gap: 7px; pointer-events: none; }
+.gal__dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(247, 240, 228, 0.6); box-shadow: 0 0 0 1px rgba(73, 15, 13, 0.25); }
+.gal__dots i:first-child, .gal__dots i.on { background: var(--paper); }
+.sunarch[data-photo] .gal__dots i:first-child:not(.on) { background: rgba(247, 240, 228, 0.6); }
+/* on a computer the arrows appear when the pointer is over the photo */
+@media (hover: hover) {
+  .gal { opacity: 0; }
+  .sunarch:hover .gal, .gal:focus-visible { opacity: 1; }
+}
 /* the second, thinner line of the logo's arch */
 .arch::after {
   content: "";
@@ -305,7 +341,6 @@ ul { padding: 0; list-style: none; }
   pointer-events: none;
   transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.sunarch .arch img { transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .sunarch:hover .sun { translate: 0 -9px; }
 .sunarch:hover .arch img { scale: 1.05; }
 
@@ -313,6 +348,7 @@ ul { padding: 0; list-style: none; }
 .item h3 a { text-decoration: none; }
 .item h3 a:hover { color: var(--bordeaux); }
 .item__price { margin-top: 6px; font-weight: 500; font-size: 1.05rem; }
+.soon { color: var(--gold-deep); font-style: italic; font-family: var(--f-heading); }
 .item .btn { margin-top: 18px; }
 .stock { margin-top: 3px; font-size: 0.9rem; color: rgba(61, 41, 29, 0.72); }
 

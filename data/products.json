@@ -1,26 +1,9 @@
 [
   {
     "id": 1,
-    "name": "Плечики №1",
+    "name": "Пантера",
     "price": 1500,
-    "image": "img/product-1.svg",
-    "description": "Описание изделия появится здесь: материалы, отделка, для какой одежды подходят.",
-    "specs": [
-      [
-        "Материал",
-        "уточняется"
-      ],
-      [
-        "Размер",
-        "уточняется"
-      ]
-    ]
-  },
-  {
-    "id": 2,
-    "name": "Плечики №2",
-    "price": 2000,
-    "image": "img/product-2.svg",
+    "image": "img/products/p1-1.jpg",
     "description": "Описание изделия появится здесь: материалы, отделка, для какой одежды подходят.",
     "specs": [
       [
@@ -32,11 +15,41 @@
         "уточняется"
       ]
     ],
-    "demo": true
+    "images": [
+      "img/products/p1-1.jpg",
+      "img/products/p1-2.jpg",
+      "img/products/p1-3.jpg",
+      "img/products/p1-4.jpg"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Пума",
+    "price": 2000,
+    "image": "img/products/p2-1.jpg",
+    "description": "Описание изделия появится здесь: материалы, отделка, для какой одежды подходят.",
+    "specs": [
+      [
+        "Материал",
+        "уточняется"
+      ],
+      [
+        "Размер",
+        "уточняется"
+      ]
+    ],
+    "demo": true,
+    "images": [
+      "img/products/p2-1.jpg",
+      "img/products/p2-2.jpg",
+      "img/products/p2-3.jpg",
+      "img/products/p2-4.jpg",
+      "img/products/p2-5.jpg"
+    ]
   },
   {
     "id": 3,
-    "name": "Плечики №3",
+    "name": "Леопард",
     "price": 3046,
     "image": "img/product-3.svg",
     "description": "Описание изделия появится здесь: материалы, отделка, для какой одежды подходят.",
@@ -49,6 +62,10 @@
         "Размер",
         "уточняется"
       ]
+    ],
+    "soon": true,
+    "images": [
+      "img/product-3.svg"
     ]
   }
 ]
